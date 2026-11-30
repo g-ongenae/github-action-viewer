@@ -36,7 +36,7 @@ import { branchRunsUrl } from './urls.ts';
 export interface ViewState {
   /** The latest payload, with the latest heartbeat's fields applied; null before the first. */
   readonly payload: PagePayload | null;
-  /** Repositories enabled in the sidebar, before status and done filters. */
+  /** Repositories in the current sidebar view, before status and done filters. */
   readonly repositories: readonly RepositoryView[];
   readonly connection: ConnectionState;
   /** Current time, milliseconds since the epoch. */
@@ -143,7 +143,9 @@ export class PageRenderer {
                 key: 'repositories-hidden',
                 title: 'All repositories are hidden.',
                 paragraphs: [
-                  ['Select a repository in the Repositories list to show its activity.'],
+                  [
+                    'Select a repository to view its activity, or use its eye icon to show it here.',
+                  ],
                 ],
               }
             : lineCount(visible) === 0

@@ -26,6 +26,8 @@ export class FilterBar {
   readonly #onChange: () => void;
   #selected: ReadonlySet<LineStatus>;
   #showDone = false;
+  #overview: { readonly selected: ReadonlySet<LineStatus>; readonly showDone: boolean } | null =
+    null;
 
   constructor(document: Document, onChange: () => void) {
     const container = document.getElementById('filters');
@@ -88,6 +90,20 @@ export class FilterBar {
     return this.#showDone;
   }
 
+  /** Opens a repository with every line included, or restores the overview filters. */
+  setRepositoryView(active: boolean): void {
+    if (active) {
+      this.#overview ??= { selected: this.#selected, showDone: this.#showDone };
+      this.#selected = new Set();
+      this.#showDone = true;
+    } else if (this.#overview !== null) {
+      this.#selected = this.#overview.selected;
+      this.#showDone = this.#overview.showDone;
+      this.#overview = null;
+    }
+    this.#updateChips();
+  }
+
   /**
    * Shows the number of lines of each status, and of lines marked as done; null hides the chips
    * (no lines to filter yet). “Include done” only shows while a line is done.
@@ -101,7 +117,7 @@ export class FilterBar {
     }
     setText(this.#done.count, String(done));
     this.#done.button.hidden = done === 0;
-    if (done === 0 && this.#showDone) {
+    if (done === 0 && this.#showDone && this.#overview === null) {
       this.#showDone = false;
       this.#updateChips();
     }
@@ -126,7 +142,7 @@ export class FilterBar {
     this.#selected = selected;
     this.#updateChips();
     const location = this.#window?.location;
-    if (location !== undefined) {
+    if (location !== undefined && this.#overview === null) {
       const url = `${location.pathname}${writeFilter(location.search, selected)}${location.hash}`;
       this.#window?.history.replaceState(this.#window.history.state, '', url);
     }

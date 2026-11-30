@@ -172,6 +172,7 @@ export const PAGE_SKELETON = `
   </details>
   <aside id="filters" hidden>
     <div id="status-filters"></div>
+    <button id="all-repositories" type="button" aria-controls="repositories">All repositories</button>
     <ul id="repository-filter-list"></ul>
   </aside>
   <main><div id="empty"></div><div id="repositories"></div></main>
