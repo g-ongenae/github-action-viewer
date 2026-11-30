@@ -261,18 +261,19 @@ describe('App', () => {
       mainEye.focus();
       mainEye.click();
       expect(mainEye.getAttribute('aria-pressed')).toBe('false');
-      expect(text('#announcer')).toBe('o/main hidden.');
+      expect(text('#announcer')).toBe('o/main hidden in All repositories.');
       expect(document.activeElement).toBe(mainEye);
       expect(groups()).toEqual(['o/other']);
 
       eye('o/other').click();
       expect(groups()).toEqual([]);
       expect(text('.empty-title')).toBe('All repositories are hidden.');
+      expect(text('#empty')).toContain('use its eye icon to show it here');
       expect(main.querySelector('.filter-count')?.textContent).toBe('3');
 
       mainEye.click();
       expect(mainEye.getAttribute('aria-pressed')).toBe('true');
-      expect(text('#announcer')).toBe('o/main shown.');
+      expect(text('#announcer')).toBe('o/main shown in All repositories.');
       document.querySelector<HTMLButtonElement>('.filter-all')?.click();
       expect(groups()).toEqual(['o/main']);
     });
@@ -297,8 +298,8 @@ describe('App', () => {
       main.click();
       expect(groups()).toEqual(['o/main']);
       expect(text('#announcer')).toBe('Showing activity for o/main.');
-      expect(main.getAttribute('aria-pressed')).toBe('true');
-      expect(all()?.getAttribute('aria-pressed')).toBe('false');
+      expect(main.getAttribute('aria-current')).toBe('true');
+      expect(all()?.getAttribute('aria-current')).toBeNull();
       expect(eye('o/main').getAttribute('aria-pressed')).toBe('true');
       expect(document.activeElement).toBe(main);
       expect(document.querySelectorAll('.line')).toHaveLength(2);
@@ -309,13 +310,13 @@ describe('App', () => {
       expect(document.querySelectorAll('.line')).toHaveLength(1);
       repoButton('o/other').click();
       expect(groups()).toEqual(['o/other']);
-      expect(main.getAttribute('aria-pressed')).toBe('false');
+      expect(main.getAttribute('aria-current')).toBeNull();
       expect(location.search).toBe('?status=passed');
       all()?.click();
       expect(groups()).toEqual(['o/other']);
       expect(passed?.getAttribute('aria-pressed')).toBe('true');
       expect(document.querySelector('.filter-done')?.getAttribute('aria-pressed')).toBe('false');
-      expect(all()?.getAttribute('aria-pressed')).toBe('true');
+      expect(all()?.getAttribute('aria-current')).toBe('true');
     });
 
     it('opens a hidden repository directly and changes visibility only from the eye', () => {
@@ -333,8 +334,43 @@ describe('App', () => {
       expect(eye('o/main').getAttribute('aria-pressed')).toBe('true');
 
       eye('o/main').click();
+      expect(groups()).toEqual(['o/main']);
+      expect(repoButton('o/main').getAttribute('aria-current')).toBe('true');
+      all()?.click();
       expect(groups()).toEqual(['o/other']);
-      expect(all()?.getAttribute('aria-pressed')).toBe('true');
+      expect(all()?.getAttribute('aria-current')).toBe('true');
+    });
+
+    it('keeps the open repository in view when another tab hides it from the overview', () => {
+      app.setPayload(mixed);
+      repoButton('o/main').click();
+      const key = 'github-action-viewer.hidden-repositories';
+      storage.setItem(key, '["o/main"]');
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+      expect(groups()).toEqual(['o/main']);
+      expect(eye('o/main').getAttribute('aria-pressed')).toBe('false');
+      all()?.click();
+      expect(groups()).toEqual(['o/other']);
+    });
+
+    it('restores overview filters if the open repository leaves the feed', () => {
+      app.setPayload(mixed);
+      const passed = document.querySelector<HTMLButtonElement>('.filter.tone-success');
+      passed?.click();
+      repoButton('o/main').click();
+      expect(passed?.getAttribute('aria-pressed')).toBe('false');
+      app.setPayload(payload([repositoryView('o/other', [lineIn('success')])]));
+      expect(groups()).toEqual(['o/other']);
+      expect(all()?.getAttribute('aria-current')).toBe('true');
+      expect(passed?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('keeps the first line marked done visible in an open repository', () => {
+      app.setPayload(mixed);
+      repoButton('o/main').click();
+      document.querySelector<HTMLButtonElement>('.line-done')?.click();
+      expect(document.querySelectorAll('.line-is-done')).toHaveLength(1);
+      expect(document.querySelector('.filter-done')?.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('remembers hidden repositories across reloads and temporary absence from the feed', () => {

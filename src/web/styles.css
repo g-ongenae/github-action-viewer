@@ -461,7 +461,11 @@ h1 {
   background: var(--surface-subtle);
 }
 
-.repository-select[aria-pressed='true'] {
+.repository-select:hover .filter-count {
+  background: var(--surface);
+}
+
+.repository-select[aria-current='true'] {
   background: var(--selection);
   box-shadow: inset 3px 0 var(--accent);
   color: var(--accent);
@@ -469,7 +473,7 @@ h1 {
 }
 
 .repository-visibility,
-.repository-is-hidden .repository-select[aria-pressed='false'] {
+.repository-is-hidden .repository-select:not([aria-current]) {
   color: var(--muted);
 }
 

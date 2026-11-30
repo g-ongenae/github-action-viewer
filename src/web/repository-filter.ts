@@ -47,10 +47,10 @@ export class RepositoryFilter {
   visible(repositories: readonly RepositoryView[]): readonly RepositoryView[] {
     return this.#hidden.size === 0
       ? repositories
-      : repositories.filter(({ fullName }) => this.isVisible(fullName));
+      : repositories.filter(({ fullName }) => this.#isVisible(fullName));
   }
 
-  isVisible(name: string): boolean {
+  #isVisible(name: string): boolean {
     return !this.#hidden.has(name.toLowerCase());
   }
 
@@ -89,7 +89,7 @@ export class RepositoryFilter {
     }
     this.#renderedHidden = this.#hidden;
     this.#renderedSelection = selected;
-    setAttribute(this.#all, 'aria-pressed', String(selected === null));
+    setAttribute(this.#all, 'aria-current', selected === null ? 'true' : null);
 
     reconcile(
       this.#list,
@@ -104,18 +104,13 @@ export class RepositoryFilter {
         if (button === null || eye === null || label === null || badge === null) {
           return;
         }
-        const visible = this.isVisible(name);
+        const visible = this.#isVisible(name);
         setText(label, name);
         setText(badge, String(count));
-        setAttribute(
-          button,
-          'aria-label',
-          `Show activity for ${name}, ${plural(count, 'workflow run')}`,
-        );
-        setAttribute(button, 'aria-pressed', String(name.toLowerCase() === selected));
+        setAttribute(button, 'aria-label', `Open ${name}, ${plural(count, 'workflow run')}`);
+        setAttribute(button, 'aria-current', name.toLowerCase() === selected ? 'true' : null);
         setAttribute(eye, 'aria-label', `Show ${name} in All repositories`);
         setAttribute(eye, 'aria-pressed', String(visible));
-        setAttribute(eye, 'title', `${visible ? 'Hide' : 'Show'} ${name} in All repositories`);
         row.classList.toggle('repository-is-hidden', !visible);
       },
     );
@@ -144,7 +139,7 @@ export class RepositoryFilter {
 
   #toggle(name: string): void {
     this.reload();
-    const wasVisible = this.isVisible(name);
+    const wasVisible = this.#isVisible(name);
     const key = name.toLowerCase();
     const hidden = new Set(this.#hidden);
     if (wasVisible) {

@@ -60,11 +60,8 @@ export class App {
         );
       },
       (name, visible) => {
-        if (!visible && this.#selectedRepository === name.toLowerCase()) {
-          this.#selectRepository(null);
-        }
         this.render();
-        this.#renderer.announce(`${name} ${visible ? 'shown' : 'hidden'}.`);
+        this.#renderer.announce(`${name} ${visible ? 'shown' : 'hidden'} in All repositories.`);
       },
     );
     this.#filterBar = new FilterBar(document, () => {
@@ -83,12 +80,7 @@ export class App {
         this.#done.reload();
       }
       if (repositoriesChanged) {
-        const selected = this.#selectedRepository;
-        const wasVisible = selected !== null && this.#repositoryFilter.isVisible(selected);
         this.#repositoryFilter.reload();
-        if (wasVisible && !this.#repositoryFilter.isVisible(selected)) {
-          this.#selectRepository(null);
-        }
       }
       if (doneChanged || repositoriesChanged) {
         this.render();
