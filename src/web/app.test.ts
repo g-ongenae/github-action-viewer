@@ -220,7 +220,7 @@ describe('App', () => {
     });
   });
 
-  describe('repository visibility', () => {
+  describe('repository filters', () => {
     afterEach(() => {
       history.replaceState(null, '', '/');
     });
@@ -232,15 +232,18 @@ describe('App', () => {
       ]),
       repositoryView('o/other', [lineIn('success')]),
     ]);
-    const repoButton = (name: string): HTMLButtonElement => {
+    const repoButton = (name: string, control = 'repository-select'): HTMLButtonElement => {
       const button = document.querySelector<HTMLButtonElement>(
-        `[data-key="${name}"] > .repository-visibility`,
+        `#repository-filter-list [data-key="${name}"] > .${control}`,
       );
       if (button === null) {
         throw new Error(`No button for ${name}`);
       }
       return button;
     };
+    const eye = (name: string): HTMLButtonElement => repoButton(name, 'repository-visibility');
+    const all = (): HTMLButtonElement | null =>
+      document.querySelector<HTMLButtonElement>('#all-repositories');
     const groups = (): string[] =>
       [...document.querySelectorAll('.repository-name')].map((heading) => heading.textContent);
 
@@ -254,28 +257,89 @@ describe('App', () => {
       document.querySelector<HTMLButtonElement>('.filter.tone-success')?.click();
       expect(main.querySelector('.filter-count')?.textContent).toBe('3');
 
-      main.focus();
-      main.click();
-      expect(main.getAttribute('aria-pressed')).toBe('false');
+      const mainEye = eye('o/main');
+      mainEye.focus();
+      mainEye.click();
+      expect(mainEye.getAttribute('aria-pressed')).toBe('false');
       expect(text('#announcer')).toBe('o/main hidden.');
-      expect(document.activeElement).toBe(main);
+      expect(document.activeElement).toBe(mainEye);
       expect(groups()).toEqual(['o/other']);
 
-      repoButton('o/other').click();
+      eye('o/other').click();
       expect(groups()).toEqual([]);
       expect(text('.empty-title')).toBe('All repositories are hidden.');
       expect(main.querySelector('.filter-count')?.textContent).toBe('3');
 
-      main.click();
-      expect(main.getAttribute('aria-pressed')).toBe('true');
+      mainEye.click();
+      expect(mainEye.getAttribute('aria-pressed')).toBe('true');
       expect(text('#announcer')).toBe('o/main shown.');
       document.querySelector<HTMLButtonElement>('.filter-all')?.click();
       expect(groups()).toEqual(['o/main']);
     });
 
+    it('opens a repository with done lines and every status, then restores the overview filters', () => {
+      app.setPayload(
+        payload([
+          repositoryView('o/main', [
+            lineIn('failure'),
+            prLine(1, { runs: [runView({ state: 'cancelled' })] }),
+          ]),
+          repositoryView('o/other', [lineIn('success')]),
+        ]),
+      );
+      document.querySelector<HTMLButtonElement>('.line-done')?.click();
+      const passed = document.querySelector<HTMLButtonElement>('.filter.tone-success');
+      passed?.click();
+      expect(groups()).toEqual(['o/other']);
+
+      const main = repoButton('o/main');
+      main.focus();
+      main.click();
+      expect(groups()).toEqual(['o/main']);
+      expect(text('#announcer')).toBe('Showing activity for o/main.');
+      expect(main.getAttribute('aria-pressed')).toBe('true');
+      expect(all()?.getAttribute('aria-pressed')).toBe('false');
+      expect(eye('o/main').getAttribute('aria-pressed')).toBe('true');
+      expect(document.activeElement).toBe(main);
+      expect(document.querySelectorAll('.line')).toHaveLength(2);
+      expect(document.querySelectorAll('.line-is-done')).toHaveLength(1);
+      expect(passed?.getAttribute('aria-pressed')).toBe('false');
+
+      document.querySelector<HTMLButtonElement>('.filter.tone-failure')?.click();
+      expect(document.querySelectorAll('.line')).toHaveLength(1);
+      repoButton('o/other').click();
+      expect(groups()).toEqual(['o/other']);
+      expect(main.getAttribute('aria-pressed')).toBe('false');
+      expect(location.search).toBe('?status=passed');
+      all()?.click();
+      expect(groups()).toEqual(['o/other']);
+      expect(passed?.getAttribute('aria-pressed')).toBe('true');
+      expect(document.querySelector('.filter-done')?.getAttribute('aria-pressed')).toBe('false');
+      expect(all()?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('opens a hidden repository directly and changes visibility only from the eye', () => {
+      app.setPayload(mixed);
+      eye('o/main').click();
+      repoButton('o/main').click();
+      expect(groups()).toEqual(['o/main']);
+      expect(eye('o/main').getAttribute('aria-pressed')).toBe('false');
+
+      all()?.click();
+      expect(groups()).toEqual(['o/other']);
+      repoButton('o/main').click();
+      eye('o/main').click();
+      expect(groups()).toEqual(['o/main']);
+      expect(eye('o/main').getAttribute('aria-pressed')).toBe('true');
+
+      eye('o/main').click();
+      expect(groups()).toEqual(['o/other']);
+      expect(all()?.getAttribute('aria-pressed')).toBe('true');
+    });
+
     it('remembers hidden repositories across reloads and temporary absence from the feed', () => {
       app.setPayload(mixed);
-      repoButton('o/main').click();
+      eye('o/main').click();
       app.setPayload(payload([]));
       app.setPayload(mixed);
       expect(groups()).toEqual(['o/other']);
@@ -284,8 +348,8 @@ describe('App', () => {
       const reloaded = new App(document, () => now, api, storage);
       reloaded.setPayload(mixed);
       expect(groups()).toEqual(['o/other']);
-      expect(repoButton('o/main').getAttribute('aria-pressed')).toBe('false');
-      repoButton('o/main').click();
+      expect(eye('o/main').getAttribute('aria-pressed')).toBe('false');
+      eye('o/main').click();
       expect(groups()).toEqual(['o/main', 'o/other']);
     });
 
@@ -300,7 +364,7 @@ describe('App', () => {
       storage.setItem(key, '["o/main"]');
       window.dispatchEvent(new StorageEvent('storage', { key }));
       expect(groups()).toEqual(['o/other']);
-      expect(repoButton('o/main').getAttribute('aria-pressed')).toBe('false');
+      expect(eye('o/main').getAttribute('aria-pressed')).toBe('false');
 
       app.setPayload(
         payload([

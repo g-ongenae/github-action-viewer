@@ -25,6 +25,7 @@ export class App {
   readonly #document: Document;
   readonly #now: () => number;
   #payload: PagePayload | null = null;
+  #selectedRepository: string | null = null;
   #connection: ConnectionState = 'connecting';
   #wasLive = false;
 
@@ -48,15 +49,29 @@ export class App {
       throw new Error('The page has no #add-repository button.');
     }
     this.#dialog = new RepositoryDialog(document, opener, api);
-    this.#repositoryFilter = new RepositoryFilter(document, storage, (name, visible) => {
-      this.render();
-      this.#renderer.announce(`${name} ${visible ? 'shown' : 'hidden'}.`);
-    });
+    this.#repositoryFilter = new RepositoryFilter(
+      document,
+      storage,
+      (name) => {
+        this.#selectRepository(name);
+        this.render();
+        this.#renderer.announce(
+          name === null ? 'Showing all visible repositories.' : `Showing activity for ${name}.`,
+        );
+      },
+      (name, visible) => {
+        if (!visible && this.#selectedRepository === name.toLowerCase()) {
+          this.#selectRepository(null);
+        }
+        this.render();
+        this.#renderer.announce(`${name} ${visible ? 'shown' : 'hidden'}.`);
+      },
+    );
     this.#filterBar = new FilterBar(document, () => {
       this.render();
       this.#renderer.announce(
         describeFilter(
-          this.#statusScope(this.#repositoryFilter.visible(this.#repositories)).repositories,
+          this.#statusScope(this.#activityRepositories(this.#repositories)).repositories,
           this.#filterBar.selected,
         ),
       );
@@ -68,7 +83,12 @@ export class App {
         this.#done.reload();
       }
       if (repositoriesChanged) {
+        const selected = this.#selectedRepository;
+        const wasVisible = selected !== null && this.#repositoryFilter.isVisible(selected);
         this.#repositoryFilter.reload();
+        if (wasVisible && !this.#repositoryFilter.isVisible(selected)) {
+          this.#selectRepository(null);
+        }
       }
       if (doneChanged || repositoriesChanged) {
         this.render();
@@ -85,6 +105,13 @@ export class App {
     this.#payload = payload;
     if (payload.snapshot !== null) {
       this.#done.prune(payload.snapshot);
+      const selected = this.#selectedRepository;
+      if (
+        selected !== null &&
+        !this.#repositories.some(({ fullName }) => fullName.toLowerCase() === selected)
+      ) {
+        this.#selectRepository(null);
+      }
     }
     this.render();
     this.#dialog.update({
@@ -94,7 +121,7 @@ export class App {
     const scope = (snapshot: PagePayload['snapshot']): PagePayload['snapshot'] =>
       snapshot && {
         ...snapshot,
-        repositories: this.#repositoryFilter.visible(snapshot.repositories),
+        repositories: this.#activityRepositories(snapshot.repositories),
       };
     this.#renderer.announce(describeChanges(scope(previous), scope(payload.snapshot)));
   }
@@ -141,7 +168,7 @@ export class App {
   render(): void {
     const focused = this.#document.activeElement;
     const all = this.#repositories;
-    const visible = this.#repositoryFilter.visible(all);
+    const visible = this.#activityRepositories(all);
     const { repositories, done } = this.#statusScope(visible);
     this.#filterBar.update(all.length === 0 ? null : countStatuses(repositories), done.size);
     this.#renderer.render({
@@ -154,7 +181,7 @@ export class App {
       showDone: this.#filterBar.showDone,
     });
     const beforeSidebarUpdate = this.#document.activeElement;
-    this.#repositoryFilter.update(all);
+    this.#repositoryFilter.update(all, this.#selectedRepository);
     if (
       beforeSidebarUpdate instanceof HTMLElement &&
       beforeSidebarUpdate.isConnected &&
@@ -174,6 +201,17 @@ export class App {
 
   get #repositories(): readonly RepositoryView[] {
     return this.#payload?.snapshot?.repositories ?? NO_REPOSITORIES;
+  }
+
+  #selectRepository(name: string | null): void {
+    this.#selectedRepository = name?.toLowerCase() ?? null;
+    this.#filterBar.setRepositoryView(name !== null);
+  }
+
+  #activityRepositories(all: readonly RepositoryView[]): readonly RepositoryView[] {
+    return this.#selectedRepository === null
+      ? this.#repositoryFilter.visible(all)
+      : all.filter(({ fullName }) => fullName.toLowerCase() === this.#selectedRepository);
   }
 
   /** The lines the status filter applies to, and the ids of the lines marked as done. */
