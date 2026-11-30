@@ -111,6 +111,7 @@ export class RepositoryFilter {
         setAttribute(button, 'aria-current', name.toLowerCase() === selected ? 'true' : null);
         setAttribute(eye, 'aria-label', `Show ${name} in All repositories`);
         setAttribute(eye, 'aria-pressed', String(visible));
+        setAttribute(eye, 'title', `${visible ? 'Hide' : 'Show'} ${name} in All repositories`);
         row.classList.toggle('repository-is-hidden', !visible);
       },
     );

@@ -258,9 +258,11 @@ describe('App', () => {
       expect(main.querySelector('.filter-count')?.textContent).toBe('3');
 
       const mainEye = eye('o/main');
+      expect(mainEye.title).toBe('Hide o/main in All repositories');
       mainEye.focus();
       mainEye.click();
       expect(mainEye.getAttribute('aria-pressed')).toBe('false');
+      expect(mainEye.title).toBe('Show o/main in All repositories');
       expect(text('#announcer')).toBe('o/main hidden in All repositories.');
       expect(document.activeElement).toBe(mainEye);
       expect(groups()).toEqual(['o/other']);
@@ -306,7 +308,14 @@ describe('App', () => {
       expect(document.querySelectorAll('.line-is-done')).toHaveLength(1);
       expect(passed?.getAttribute('aria-pressed')).toBe('false');
 
-      document.querySelector<HTMLButtonElement>('.filter.tone-failure')?.click();
+      const failed = document.querySelector<HTMLButtonElement>('.filter.tone-failure');
+      failed?.click();
+      const done = document.querySelector<HTMLButtonElement>('.filter-done');
+      done?.click();
+      main.click();
+      expect(failed?.getAttribute('aria-pressed')).toBe('true');
+      expect(done?.getAttribute('aria-pressed')).toBe('false');
+      done?.click();
       expect(document.querySelectorAll('.line')).toHaveLength(1);
       repoButton('o/other').click();
       expect(groups()).toEqual(['o/other']);

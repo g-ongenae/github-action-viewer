@@ -196,8 +196,12 @@ export class App {
   }
 
   #selectRepository(name: string | null): void {
-    this.#selectedRepository = name?.toLowerCase() ?? null;
-    this.#filterBar.setRepositoryView(name !== null);
+    const selected = name?.toLowerCase() ?? null;
+    if (selected === this.#selectedRepository) {
+      return;
+    }
+    this.#selectedRepository = selected;
+    this.#filterBar.setRepositoryView(selected !== null);
   }
 
   #activityRepositories(all: readonly RepositoryView[]): readonly RepositoryView[] {
