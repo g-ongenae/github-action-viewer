@@ -206,7 +206,7 @@
         "allowTernary": false
       }
     ],
-    "no-unused-vars": "error",
+    "no-unused-vars": ["error", { "caughtErrors": "all", "reportVarsOnlyUsedAsTypes": true }],
     "no-useless-constructor": "error",
     "typescript/no-useless-default-assignment": "error",
     "typescript/no-wrapper-object-types": "error",
