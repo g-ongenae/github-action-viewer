@@ -1,2 +1,0 @@
-# Prettier already skips node_modules/ and everything in .gitignore (dist/, coverage/, …).
-pnpm-lock.yaml

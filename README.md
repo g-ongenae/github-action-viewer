@@ -275,8 +275,8 @@ send requests to `127.0.0.1`. So the server:
   `DELETE` starts with a preflight request, which is refused;
 - never sends anything to GitHub but `GET` requests;
 - sends `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self';
-img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors
-'none'` (no inline code, nothing from elsewhere, no framing), `X-Content-Type-Options: nosniff`,
+  img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors
+  'none'` (no inline code, nothing from elsewhere, no framing), `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy` and
   `Cross-Origin-Resource-Policy: same-origin` on every response;
 - serves only regular files inside `dist/web/`, never dotfiles or anything reached through `..`
@@ -348,9 +348,9 @@ pnpm run check  # run every gate CI runs
 | `pnpm build`         | Compile `src/` to `dist/` with `tsc`, then build the page              |
 | `pnpm build:web`     | Copy `src/web/`'s static files to `dist/web/` and compile its modules  |
 | `pnpm typecheck`     | Type-check sources, tests and config files (Node and browser projects) |
-| `pnpm lint`          | ESLint (type-aware); `lint:fix` applies safe fixes                     |
-| `pnpm format`        | Format everything with Prettier                                        |
-| `pnpm format:check`  | Fail if a file is not Prettier-formatted                               |
+| `pnpm lint`          | Oxlint (type-aware); `lint:fix` applies safe fixes                     |
+| `pnpm format`        | Format everything with Oxfmt                                           |
+| `pnpm format:check`  | Fail if a file is not Oxfmt-formatted                                  |
 | `pnpm test`          | Run the Vitest suite once (DOM tests run under happy-dom)              |
 | `pnpm test:watch`    | Run Vitest in watch mode                                               |
 | `pnpm test:coverage` | Run the tests with V8 coverage (report in `coverage/`)                 |
