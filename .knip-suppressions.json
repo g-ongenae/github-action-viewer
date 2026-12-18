@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "suppressions": {
+    "src/core/build-snapshot.ts": {
+      "exports": {
+        "buildRepositoryView": {}
+      }
+    },
+    "src/core/config.ts": {
+      "exports": {
+        "MAX_POLL_INTERVAL_SECONDS": {},
+        "MIN_POLL_INTERVAL_SECONDS": {}
+      }
+    },
+    "src/core/inputs.ts": {
+      "types": {
+        "HeadCommitInput": {}
+      }
+    },
+    "src/core/snapshot.ts": {
+      "types": {
+        "PullRequestView": {}
+      }
+    },
+    "src/core/watch-list.ts": {
+      "types": {
+        "OwnRepositoryInput": {}
+      }
+    },
+    "src/demo/payload.ts": {
+      "exports": {
+        "DEMO_VIEWER": {}
+      }
+    },
+    "src/github/collect.ts": {
+      "exports": {
+        "DEFAULT_CONCURRENCY": {},
+        "DISCOVERY_PAGES": {},
+        "PULL_REQUEST_PAGES": {}
+      },
+      "types": {
+        "DiscoveryState": {}
+      }
+    },
+    "src/github/mapping.ts": {
+      "exports": {
+        "toPullRequestInput": {},
+        "toRepositoryInfo": {},
+        "toWorkflowRunInput": {}
+      }
+    },
+    "src/github/repositories.ts": {
+      "exports": {
+        "ACCESSIBLE_PAGES": {}
+      }
+    },
+    "src/github/token.ts": {
+      "types": {
+        "TokenSource": {}
+      }
+    },
+    "src/server/config-file.ts": {
+      "exports": {
+        "CONFIG_POLL_MS": {}
+      }
+    },
+    "src/server/http.ts": {
+      "exports": {
+        "HEARTBEAT_MS": {},
+        "MAINTAINED_PREFIX": {},
+        "MAX_EVENT_CLIENTS": {},
+        "resolveStaticFile": {}
+      }
+    },
+    "src/server/pacing.ts": {
+      "exports": {
+        "QUOTA_RESERVE_RATIO": {}
+      }
+    },
+    "src/server/poller.ts": {
+      "exports": {
+        "MAX_TIMER_MS": {}
+      }
+    },
+    "src/server/store.ts": {
+      "exports": {
+        "contentKey": {}
+      }
+    },
+    "src/web/notices.ts": {
+      "types": {
+        "Inline": {},
+        "NoticeTone": {}
+      }
+    },
+    "src/web/suggestions.ts": {
+      "exports": {
+        "SUGGESTION_LIMIT": {}
+      }
+    },
+    "src/web/summary.ts": {
+      "exports": {
+        "PAGE_TITLE": {}
+      }
+    }
+  }
+}
