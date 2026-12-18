@@ -25,12 +25,14 @@
     "start": "pnpm run build:web && node src/server/main.ts",
     "start:hosted": "pnpm run build:web && node src/server/hosted.ts",
     "dev": "node src/scripts/dev.ts",
-    "demo": "pnpm run build:web && node src/server/main.ts --demo"
+    "demo": "pnpm run build:web && node src/server/main.ts --demo",
+    "knip": "knip"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.0",
     "happy-dom": "^21.0.4",
+    "knip": "^6.56.2",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2009",
